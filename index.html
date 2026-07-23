@@ -10,6 +10,18 @@
 <meta property="og:title" content="최민준 — 동일미래과학고 스마트팩토리과">
 <meta property="og:description" content="산업제어 기능반 · 공채반 · AI 창업경진대회 최우수상">
 <meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://choiminjun1018.github.io/">
+<meta name="theme-color" content="#E7EAEE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151B" media="(prefers-color-scheme: dark)">
+<script>
+/* 저장된 조명 설정을 페인트 전에 적용 — 화면이 번쩍이는 것 방지 */
+(function () {
+  try {
+    var t = localStorage.getItem("panel-theme");
+    if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>최민준 — 동일미래과학고 스마트팩토리과</title>
 
@@ -280,6 +292,44 @@ a { color: inherit; }
 }
 .hero .eyebrow .bar {
   width: 34px; height: 2px;
+  background: var(--accent);
+}
+
+/* ---- 조명 스위치 (패널 로커) ---- */
+.theme-sw {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--faint);
+  font-family: var(--tech);
+  font-variation-settings: "wght" 600, "wdth" 75;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: color .18s;
+}
+.theme-sw:hover { color: var(--ink); }
+.theme-sw .sw-track {
+  position: relative;
+  width: 34px; height: 16px;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+}
+.theme-sw .sw-knob {
+  position: absolute;
+  top: 1px; left: 1px;
+  width: 14px; height: 12px;
+  background: var(--muted);
+  transition: transform .22s cubic-bezier(.3,.7,.3,1), background .22s;
+}
+.theme-sw[aria-checked="true"] .sw-knob {
+  transform: translateX(16px);
   background: var(--accent);
 }
 
@@ -597,6 +647,11 @@ a { color: inherit; }
         <span class="lbl">동일미래과학고등학교</span>
         <span class="lbl" style="color:var(--relay)">스마트팩토리과</span>
         <span class="mono" style="color:var(--faint)">1학년</span>
+
+        <button class="theme-sw" type="button" role="switch" aria-checked="false">
+          <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+          <span class="sw-lbl">조명</span>
+        </button>
       </div>
 
       <h1>최민준<span class="romaji">Choi Min Jun</span></h1>
@@ -778,13 +833,13 @@ a { color: inherit; }
         <div>
           <h3>AI 창업경진대회 최우수상</h3>
           <p>
-            동일미래과학고등학교 교내 대회. 제어를 배우는 학생이
-            AI와 창업이라는 다른 축을 붙여 본 첫 시도였고,
-            지금 하고 있는 활동들의 방향을 정하는 계기가 됐습니다.
+            동일미래과학고등학교 교내 대회에서 받았습니다. 설비를 제어하는 기술과,
+            그 기술로 무엇을 만들지 정하는 일은 서로 다른 문제라는 걸
+            여기서 확인했습니다.
           </p>
-          <!-- 수정: 수상 연도·팀명·출품 주제를 아래에 채워 넣으세요 -->
+          <!-- 수정: 팀명·출품 주제를 알려주시면 아래 줄에 덧붙입니다 -->
           <div class="mono" style="margin-top:14px;color:var(--faint)">
-            동일미래과학고등학교 · 교내 · 최우수상
+            2026 · 동일미래과학고등학교 교내 · 최우수상
           </div>
         </div>
       </div>
@@ -841,6 +896,30 @@ a { color: inherit; }
 <script>
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* --- 조명 스위치 --- */
+  var root = document.documentElement;
+  var darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+  var sw = document.querySelector(".theme-sw");
+
+  function effective() {
+    var set = root.getAttribute("data-theme");
+    if (set === "dark" || set === "light") return set;
+    return darkMQ.matches ? "dark" : "light";
+  }
+  function syncSwitch() {
+    var dark = effective() === "dark";
+    sw.setAttribute("aria-checked", dark ? "true" : "false");
+    sw.setAttribute("aria-label", dark ? "밝은 화면으로 전환" : "어두운 화면으로 전환");
+  }
+  sw.addEventListener("click", function () {
+    var next = effective() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("panel-theme", next); } catch (e) {}
+    syncSwitch();
+  });
+  if (darkMQ.addEventListener) darkMQ.addEventListener("change", syncSwitch);
+  syncSwitch();
 
   /* --- 전원 인가: 표시등 순차 점등 --- */
   var lamps = document.querySelectorAll(".lamp");
